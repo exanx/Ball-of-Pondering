@@ -1,0 +1,6 @@
+{
+  "name": "Orb of Perpetual Pondering",
+  "description": "Tap the luminous orb to discover 500 curated fun facts, cosmic thoughts, and whimsical observations with tactile animations, gentle audio, saved collections, and discovery progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

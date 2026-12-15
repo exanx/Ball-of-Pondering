@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Orb of Perpetual Pondering - Enhanced Edition!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+        :root {
+            --glow-color: hsl(271, 76%, 53%); /* A nice purple */
+            --bg-start: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-end: #24243e;
+            --particle-color: #e0e0ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh; /* Use min-height to ensure content fits */
+            background: linear-gradient(-45deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            font-family: 'Space Mono', monospace;
+            color: #fff;
+            overflow: hidden; /* Hide anything that flies off-screen or particles */
+            text-align: center;
+            position: relative; /* For absolute positioning of stars container */
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0; /* Start invisible, fade in with animation */
+            animation: twinkle-drift linear infinite;
+        }
+
+        @keyframes twinkle-drift {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            20% { opacity: 0.8; } /* Fade in */
+            80% { opacity: 0.8; } /* Stay visible */
+            100% { transform: translateY(100vh) translateX(var(--drift-x, 0px)) scale(0.5); opacity: 0; } /* Drift and fade out */
+        }
+
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            z-index: 5; /* Keep content above floaters and stars */
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem); /* Responsive font size */
+            text-shadow: 0 0 10px #fff, 0 0 20px var(--glow-color);
+            margin-bottom: 1rem;
+        }
+        
+        #orb-container { /* Added container for particles */
+            position: relative;
+            margin-bottom: 1rem; /* Space between orb and message */
+        }
+
+        #orb {
+            width: clamp(150px, 40vw, 200px); /* Responsive orb size */
+            height: clamp(150px, 40vw, 200px);
+            background: radial-gradient(circle at 50% 50%, #ffffff 0%, #d1c1ff 30%, #593299 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 
+                0 0 20px #fff,
+                0 0 30px var(--glow-color),
+                0 0 50px var(--glow-color),
+                inset 0 0 20px #fff;
+            animation: pulsate 4s ease-in-out infinite, orb-swirl 20s linear infinite alternate;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        @keyframes orb-swirl {
+            0% { background: radial-gradient(circle at 40% 40%, #ffffff 0%, #d1c1ff 30%, #593299 100%); }
+            25% { background: radial-gradient(circle at 60% 40%, #ffffff 0%, #d1c1ff 30%, #593299 100%); }
+            50% { background: radial-gradient(circle at 60% 60%, #ffffff 0%, #d1c1ff 30%, #593299 100%); }
+            75% { background: radial-gradient(circle at 40% 60%, #ffffff 0%, #d1c1ff 30%, #593299 100%); }
+            100% { background: radial-gradient(circle at 40% 40%, #ffffff 0%, #d1c1ff 30%, #593299 100%); }
+        }
+
+        #orb:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        #orb:active {
+            transform: scale(0.95);
+            filter: brightness(1.2);
+        }
+
+        .orb-particle {
+            position: absolute;
+            background: var(--particle-color);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0; /* Start invisible */
+            animation: burst 0.6s ease-out forwards;
+        }
+
+        @keyframes burst {
+            0% {
+                opacity: 1;
+                transform: scale(0.5) translate(0,0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1) translate(var(--tx), var(--ty));
+            }
+        }
+
+
+        @keyframes pulsate {
+            0% { transform: scale(1); box-shadow: 0 0 20px #fff, 0 0 30px var(--glow-color), 0 0 50px var(--glow-color), inset 0 0 20px #fff; }
+            50% { transform: scale(1.1); box-shadow: 0 0 30px #fff, 0 0 60px var(--glow-color), 0 0 100px var(--glow-color), inset 0 0 30px #fff; }
+            100% { transform: scale(1); box-shadow: 0 0 20px #fff, 0 0 30px var(--glow-color), 0 0 50px var(--glow-color), inset 0 0 20px #fff; }
+        }
+
+        #message-box {
+            margin-top: 1rem; /* Reduced margin a bit */
+            min-height: 100px; /* Reserve more space for longer messages or multiline */
+            width: 80%;
+            max-width: 600px;
+            padding: 0.5em;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #message {
+            font-size: clamp(1rem, 3vw, 1.2rem); /* Responsive font size */
+            color: #e0e0e0;
+            text-shadow: 0 0 5px var(--glow-color);
+            /* Transition for opacity handled by JS for typewriter */
+            line-height: 1.6;
+        }
+        
+        .floater {
+            position: absolute;
+            font-size: clamp(1.5rem, 4vw, 2.5rem); /* Responsive emoji size */
+            animation: fly-by 3s linear forwards;
+            pointer-events: none; 
+            z-index: 1; 
+        }
+
+        @keyframes fly-by {
+            0% {
+                transform: translateX(-10vw) translateY(var(--start-y, 0px)) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                 transform: translateX(50vw) translateY(var(--mid-y, 0px)) rotate(180deg);
+                 opacity: 0.8;
+            }
+            100% {
+                transform: translateX(110vw) translateY(var(--end-y, 0px)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        #click-counter-container {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 5;
+        }
+        
+        #click-count {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        footer {
+            position: absolute;
+            bottom: 10px;
+            width: 90%;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            z-index: 5;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="stars-container"></div>
+
+    <div class="container">
+        <h1>The Orb of Perpetual Pondering</h1>
+        <div id="orb-container">
+            <div id="orb"></div>
+        </div>
+        <div id="message-box">
+            <p id="message">Click the orb to receive a useless cosmic truth.</p>
+        </div>
+        <div id="click-counter-container">
+            Ponderings initiated: <span id="click-count">0</span>
+        </div>
+    </div>
+    
+    <footer>This website is powered by pure, unadulterated nonsense. Handle with whimsy.</footer>
+
+    <script>
+        const orb = document.getElementById('orb');
+        const orbContainer = document.getElementById('orb-container');
+        const messageElement = document.getElementById('message');
+        const clickCountElement = document.getElementById('click-count');
+        const starsContainer = document.getElementById('stars-container');
+
+        const cosmicTruths = [
+            "The universe just burped. Excuse it.",
+            "A black hole somewhere is thinking about your grocery list.",
+            "Your click has been noted and promptly ignored by the cosmos.",
+            "Error 404: Purpose not found.",
+            "If a tree falls in a forest and no one is around, it makes a sound that rhymes with 'orange'.",
+            "This click is now traveling through time at a rate of 1 second per second.",
+            "Congratulations! You've successfully converted energy into a slightly different form of energy.",
+            "The stars do not care. But they are pretty.",
+            "A parallel universe was just created where you chose not to click.",
+            "The cosmic microwave background radiation is just the universe's static.",
+            "You are made of stardust. The really, really old stuff.",
+            "Somewhere, a sentient teapot is judging your life choices.",
+            "The meaning of life is to give the orb a click.",
+            "This is not the enlightenment you are looking for.",
+            "Reality is a simulation, and the developers are on a coffee break.",
+            "The quantum state of your socks is currently 'unpaired'.",
+            "A ghost just high-fived you, but you couldn't feel it.",
+            "This message was generated by a hamster on a very small wheel.",
+            "Remember to floss your consciousness.",
+            "Never trust a duck wearing a top hat.",
+            "What if spoons are just tiny, disappointed shovels?",
+            "Every potato contains the soul of a philosopher.",
+            "The moon is not cheese. We checked.",
+            "Galaxies are just glittery cosmic frisbees.",
+            "Time is a wibbly-wobbly, timey-wimey... thing.",
+            "Clicking this orb contributes to the heat death of the universe. Good job.",
+            "Somewhere, it is Tuesday.",
+            "The color 'blurple' does not exist, but it should.",
+            "This is a certified pre-owned cosmic truth.",
+            "Your internal monologue is now in a different font.",
+            "A single atom in your fingertip was once inside a dinosaur.",
+            "The universe whispered a joke, but you weren't listening.",
+            "Dreams are just a free trial of alternate realities.",
+            "If you listen closely, you can hear the color purple.",
+            "This click has been sponsored by the Void.",
+            "Do androids dream of electric toasters?",
+            "A narwhal is just a unicorn of the sea.",
+            "This orb is not a valid form of currency. Yet.",
+            "The machine spirits are pleased with your click.",
+            "Your pet is secretly a super-spy. You are their cover.",
+            "The concept of 'Thursday' is a universal constant. Probably.",
+            "All water is recycled dinosaur tears.",
+            "A wizard has just turned you into a newt. You'll get better.",
+            "This orb is 100% organic, gluten-free, and pointless.",
+            "Gravity is just the universe giving you a gentle, continuous hug.",
+            "Is this the real life? Is this just fantasy?",
+            "You just divided by zero, and the universe is fine. For now.",
+            "Your Wi-Fi signal is currently being used by a small alien.",
+            "There is a 1-in-a-trillion chance this message is the key to everything.",
+            "The opposite of a circle is a straight line that's very confused.",
+            "A sentient cloud is waving at you. Wave back.",
+            "This orb runs on hopes and dreams. Please keep clicking.",
+            "Your brain named itself.",
+            "The last digit of pi is 7. Trust me.",
+            "This website is haunted. The ghost is friendly but has bad taste in music.",
+            "In another dimension, you are a professional jellybean sorter.",
+            "Schrödinger's cat is both alive and dead until you open this message. It's fine.",
+            "The speed of dark is faster than the speed of light.",
+            "A flock of pigeons is planning a coup.",
+            "You are now breathing manually.",
+            "You are now aware of your tongue's position in your mouth.",
+            "The universe is not expanding; we're all just shrinking.",
+            "This message will self-destruct in your memory.",
+            "The sound a banjo makes is technically a war crime in 12 star systems.",
+            "A moth just tried to explain string theory to me.",
+            "The best way to predict the future is to click this orb again.",
+            "This is your cosmic fortune cookie. It contains no cookie.",
+            "Every time you click, a philosopher gets their wings.",
+            "The laws of physics are more like guidelines, really.",
+            "A sentient bowl of petunias just thought, 'Oh no, not again.'",
+            "This click was 93% recycled electrons.",
+            "The person who invented the door knocker won a No-bell prize.",
+            "Why do they call it 'oven' when you of-in the cold food and of-out the hot food?",
+            "A platypus is proof that God has a sense of humor.",
+            "This orb is silently judging your click-per-minute rate.",
+            "The universe is made of protons, neutrons, electrons, and morons.",
+            "If you stare into the abyss, the abyss stares back and asks for snacks.",
+            "The word 'gullible' is not in the dictionary.",
+            "This is not a pipe.",
+            "I have seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion...",
+            "Your shoes are on the wrong feet. No, the other wrong feet.",
+            "The dark side of the moon has excellent cell reception.",
+            "A snail can sleep for three years. Goals.",
+            "The plural of 'octopus' is 'octopodes.' Fight me.",
+            "Every tortilla is a small, sad blanket for a burrito.",
+            "Space is not silent; it's just on mute.",
+            "This message is written in a language that doesn't exist.",
+            "You just solved a paradox by not thinking about it.",
+            "A time traveler just arrived and asked for your autograph.",
+            "The average cloud weighs over a million pounds.",
+            "A group of flamingos is called a 'flamboyance.'",
+            "This orb is actually a very, very small disco ball.",
+            "Your computer mouse is a tiny, domesticated rock.",
+            "The past, present, and future walked into a bar. It was tense.",
+            "You can't hum while holding your nose closed.",
+            "A cosmic ray just passed through you without even saying hello.",
+            "This is a test of the Emergency Weirdness System.",
+            "Don't lick the orb.",
+            "The universe is under no obligation to make sense to you.",
+            "I'm not saying it was aliens... but it was aliens.",
+            "If you fold a piece of paper 42 times, it will reach the moon. Good luck.",
+            "The small pocket in your jeans is for tiny secrets.",
+            "A group of pugs is called a 'grumble.'",
+            "Your hair is growing at a rate of 0.000000015 mph.",
+            "This orb has an 'off' switch. You will never find it.",
+            "Reality called, it wants to know if you're coming.",
+            "Your brain is 80% water and 100% weird.",
+            "The Earth is a spaceship. Enjoy the ride.",
+            "A group of unicorns is called a 'blessing.'",
+            "This click was carbon neutral.",
+            "The universe is powered by coffee and existential dread.",
+            "The little plastic thing on the end of a shoelace is called an 'aglet.'",
+            "There are more stars in the universe than grains of sand on all the beaches on Earth.",
+            "This is your brain on 'weird.'",
+            "A group of owls is called a 'parliament.'",
+            "That's no moon... it's a space orb.",
+            "A sneeze travels at about 100 mph.",
+            "The International Space Station is only 250 miles away. So close!",
+            "This orb does not support dark mode. It IS dark mode.",
+            "A day on Venus is longer than a year on Venus.",
+            "A banana is a berry. A strawberry is not.",
+            "The inventor of the Pringles can is buried in one.",
+            "This message is encrypted with pure imagination.",
+            "This is the way the world ends: not with a bang, but with a click.",
+            "A photon that left the sun 8 minutes ago just hit your screen.",
+            "The universe is a donut. Chew on that.",
+            "Cows have best friends.",
+            "Otters hold hands while they sleep so they don't float away.",
+            "A group of crows is called a 'murder.'",
+            "There's a planet made of diamond twice the size of Earth.",
+            "This orb is observing you.",
+            "Wombats poop cubes.",
+            "The mitochondria is the powerhouse of the cell.",
+            "A group of jellyfish is called a 'smack.'",
+            "The tingling feeling in your foot is just static electricity.",
+            "This click has been archived for future historians to ponder.",
+            "Honey never spoils.",
+            "A shark can detect a drop of blood in 25 gallons of water.",
+            "The universe is beige, on average.",
+            "This orb's favorite music genre is 'cosmic jazz.'",
+            "Goats have rectangular pupils.",
+            "The hashtag symbol is technically called an 'octothorpe.'",
+            "A single strand of spaghetti is called a 'spaghetto.'",
+            "The human body has enough iron to make a small nail.",
+            "This website is a protected landmark in the digital realm.",
+            "The dot over the letter 'i' is called a 'tittle.'",
+            "A group of kittens is called a 'kindle.'",
+            "The longest-living animal is the immortal jellyfish.",
+            "This orb contains traces of peanuts. Maybe.",
+            "The probability of you existing is basically zero. Congrats.",
+            "A moment of silence for all the parallel universes where you didn't click.",
+            "This orb is thinking about what it wants for dinner.",
+            "A group of pandas is called an 'embarrassment.'",
+            "The universe is just a marble in a game played by giants.",
+            "You are currently traveling at 67,000 mph around the sun.",
+            "This click was reviewed and approved by the Council of Weird.",
+            "The smell of fresh-cut grass is a plant's scream.",
+            "A group of ravens is called an 'unkindness.'",
+            "This orb is not responsible for any sudden epiphanies.",
+            "The first computer mouse was made of wood.",
+            "The human nose can detect over 1 trillion scents.",
+            "A group of rhinos is called a 'crash.'",
+            "The inventor of the frisbee was cremated and made into a frisbee.",
+            "This click has altered your timeline. Slightly.",
+            "The word 'nerd' was first coined by Dr. Seuss.",
+            "A group of squirrels is called a 'scurry.'",
+            "This orb is running on a 1.21 gigawatt power source.",
+            "Your heart beats about 100,000 times a day.",
+            "A group of giraffes is a 'tower.'",
+            "The electric chair was invented by a dentist.",
+            "This orb is a figment of your imagination.",
+            "The first alarm clock could only ring at 4 a.m.",
+            "A group of porcupines is a 'prickle.'",
+            "This website is older than it looks.",
+            "The 'M's in M&M's stand for 'Mars' and 'Murrie.'",
+            "You are a little bit of starlight.",
+            "A group of ferrets is a 'business.'",
+            "The brain is more active during sleep than during the day.",
+            "This click was statistically significant.",
+            "The unicorn is the national animal of Scotland.",
+            "You have more bacterial cells than human cells in your body.",
+            "A group of hippos is called a 'bloat.'",
+            "This orb is currently in beta.",
+            "The can opener was invented 48 years after the can.",
+            "You are witnessing the dawn of a new era of pointlessness.",
+            "A group of lemurs is a 'conspiracy.'",
+            "The human stomach can dissolve razor blades.",
+            "This click has been peer-reviewed and found to be 'weird.'",
+            "A cockroach can live for weeks without its head.",
+            "You and this orb are now cosmically linked.",
+            "A group of frogs is an 'army.'",
+            "This orb is considering a career change.",
+            "The fingerprints of a koala are so indistinguishable from humans that they have on occasion been confused at a crime scene.",
+            "You just contributed to global weirding.",
+            "A group of larks is an 'exaltation.'",
+            "The universe has a flavor. It's raspberry-like.",
+            "This orb requires a software update.",
+            "The Eiffel Tower can be 15 cm taller during the summer.",
+            "You are a carbon-based life form. How pedestrian.",
+            "A group of owls is a 'parliament.' And they are judging you.",
+            "This orb would like to remind you to hydrate.",
+            "The sound of a whip cracking is a tiny sonic boom.",
+            "You are now 1 click older.",
+            "A group of zebras is a 'dazzle.'",
+            "This orb is not a toy. Wait, yes it is.",
+            "The longest time between two twins being born is 87 days.",
+            "Your click has been weighed, measured, and found wanting.",
+            "A group of alligators is a 'congregation.'",
+            "This orb is feeling a bit purple today.",
+            "Your left sock is plotting an escape.",
+            "The cloud you're looking at is thinking about becoming a dragon.",
+            "A single grain of sand on a distant beach just won the lottery.",
+            "Your toaster secretly dreams of being a spaceship.",
+            "The universe is currently debugging a minor glitch in your reality.",
+            "Somewhere, a squirrel is giving a motivational speech to acorns.",
+            "If you hum the national anthem backwards, a gnome will appear with cookies. (Probably not true)",
+            "The color beige is just shy yellow.",
+            "Your shadow has a more interesting social life than you do.",
+            "The dust bunnies under your bed are forming a civilization.",
+            "That awkward moment when you wave at someone who wasn't waving at you... happens in space too.",
+            "A pigeon just solved a complex math problem. You missed it.",
+            "The 'Mona Lisa' occasionally winks. It's very subtle.",
+            "Your coffee mug is judging your beverage choices.",
+            "A butterfly in Brazil just caused a slight change in your plans for next Tuesday.",
+            "The stars are just holes in the blanket of night, letting the dawn peek through.",
+            "Gravity is just a very clingy friend.",
+            "Your brain is powered by the same energy that fuels supernovas. Use it wisely (or don't).",
+            "The number 7 is feeling a bit smug today.",
+            "If you stare at a plant long enough, it will offer you financial advice.",
+            "The sound of one hand clapping is surprisingly loud if you're a mime.",
+            "A black hole just sneezed. Bless you, singularity.",
+            "Your reflection is from a slightly more competent parallel universe.",
+            "The moon often complains about the sun being a show-off.",
+            "Every time you blink, you miss a tiny cosmic event.",
+            "The word 'phlegm' is just nature's way of saying 'gesundheit' with style.",
+            "A sentient garden hose is currently pondering the meaning of 'flow'.",
+            "Your pet has a secret blog. It's mostly about you.",
+            "The silence between musical notes is where the real magic happens. Or it's just silence.",
+            "Somewhere, a penguin is wearing a tiny sombrero.",
+            "The concept of 'later' is just a suggestion.",
+            "If you fold a map enough times, you might find a hidden treasure (or just a creased map).",
+            "The wind is just the Earth exhaling.",
+            "Your favorite song is also the favorite song of an alien on Kepler-186f.",
+            "A single raindrop contains the history of the sky.",
+            "The lint in your pocket is ancient stardust.",
+            "If time is money, then procrastinators are philanthropists.",
+            "The universe is a buffet, and most of us are just here for the breadsticks.",
+            "A ghost just tried to use your Wi-Fi. Password was too complex.",
+            "Your keyboard is tired of being aggressively poked.",
+            "The urge to yawn is contagious, even among constellations.",
+            "A lost thought from 1998 just found its way back to you.",
+            "The static on an old TV is the universe whispering secrets you can't quite hear.",
+            "Somewhere, a dandelion is wishing upon a star.",
+            "The space between your thoughts is where genius takes a nap.",
+            "Your house plants are secretly judging your taste in music.",
+            "The best ideas arrive when you're in the shower or trying to sleep.",
+            "A flock of birds is just a cloud with opinions.",
+            "The horizon is just the edge of what you're willing to see.",
+            "Your shoes have traveled more miles than some ancient explorers.",
+            "The dishwasher is holding a rave party when you're not looking.",
+            "A group of clouds is called a 'ponder'.",
+            "The last cookie in the jar is always the most philosophical.",
+            "Your mirror reflection blinks a millisecond after you do.",
+            "The crumbs on your table are plotting a tiny revolution.",
+            "A tree in a distant forest just high-fived another tree.",
+            "The universe doesn't have a 'delete' button, only 'archive'.",
+            "Somewhere, a cat is trying to explain quantum physics to a dog.",
+            "If you listen to the ocean, you can hear it complaining about sand.",
+            "The color orange was named after the fruit, not the other way around. Mind blown?",
+            "Your garden gnome is a retired secret agent.",
+            "A star just winked at you. Or it was atmospheric distortion. Probably the latter.",
+            "The concept of 'boredom' is a luxury not afforded to single-celled organisms.",
+            "Your old toys miss you.",
+            "A rogue planet is out there looking for a solar system to call home.",
+            "The hum of your refrigerator is a lullaby for dust mites.",
+            "Every atom in your body has been recycled billions of times.",
+            "The first person to milk a cow must have been very brave or very thirsty.",
+            "If plants could scream, gardening would be a horror movie.",
+            "Your shadow is just your 2D backup.",
+            "A comet is just a dirty snowball with a cosmic expense account.",
+            "The best way to find something lost is to buy a replacement.",
+            "A yawn is a silent scream for coffee.",
+            "Somewhere, a robot is learning to love.",
+            "The universe has a favorite color. It's probably not beige.",
+            "Your thoughts are just electrical impulses wearing tiny hats.",
+            "A grain of salt is a tiny cube of pure sass.",
+            "The Milky Way galaxy is just a cosmic spill.",
+            "If your car could talk, it would probably ask for a spa day.",
+            "The space between stars is filled with the dreams of forgotten gods.",
+            "A lone sock is searching for its soulmate in the laundry dimension.",
+            "The Earth spins. You don't get dizzy. That's your superpower.",
+            "Every book is a portal to another mind.",
+            "The sound of rain is the sky telling stories.",
+            "A firefly is just a bug with a built-in flashlight.",
+            "Your taste buds have a favorite memory.",
+            "The quietest place on Earth is still humming with cosmic energy.",
+            "A cloud's deepest desire is to be a puddle.",
+            "If laughter is the best medicine, then comedians are underpaid doctors.",
+            "The wind chimes are gossiping about the neighborhood.",
+            "Your alarm clock is secretly a tiny drill sergeant.",
+            "A bubble is just a sphere of air wearing a soap costume.",
+            "The stars are the freckles of the universe.",
+            "Your fingerprints are unique, just like your inability to find the TV remote.",
+            "A snail carrying its house is the ultimate minimalist.",
+            "The moon is the sun's shy sibling.",
+            "Every echo is a memory of a sound.",
+            "A library is a hospital for the mind.",
+            "Your pen is full of unspoken words.",
+            "The universe is playing hide and seek, and we're all 'it'.",
+            "A cup of tea is a hug in a mug.",
+            "The internet is a collective consciousness with a short attention span.",
+            "A spider web is a geometric marvel spun by a tiny architect.",
+            "Your favorite childhood memory is stored on a cosmic hard drive.",
+            "A shooting star is just a cosmic wish delivery service.",
+            "The leaves changing color in autumn is nature's fashion show.",
+            "A candle flame dances to the rhythm of the air.",
+            "The Earth has a heartbeat, measured in earthquakes and tides.",
+            "Your imagination is a universe waiting to be explored.",
+            "A rainbow is a bridge made of light and water.",
+            "The rustle of leaves is the forest whispering its secrets.",
+            "A joke is a tiny vacation for the brain.",
+            "The deep sea is an alien world on our own planet.",
+            "Your breath connects you to every living thing that has ever breathed.",
+            "A sandcastle is a temporary kingdom by the sea.",
+            "The human eye can distinguish about 10 million different colors. Name them all. Go.",
+            "A snowflake is a tiny, frozen miracle of symmetry.",
+            "The warmth of the sun is a gift from a star 93 million miles away.",
+            "A dream is a movie directed and starring you.",
+            "The concept of 'zero' was a revolutionary idea. Think about nothing for a moment.",
+            "Your garden is a tiny ecosystem buzzing with life.",
+            "A hug can convey more than a thousand words, or just 'I'm socially awkward'.",
+            "The smell of old books is the perfume of history and imagination.",
+            "A map is a promise of adventure.",
+            "The lines on your palm are a unique story written by life.",
+            "A lighthouse is a beacon of hope for sailors and moths.",
+            "The pattern of your fingerprints is formed before you're born. No pressure.",
+            "A quilt is a patchwork of memories and warmth.",
+            "The silence of a snowfall is a peaceful kind of magic.",
+            "A seed holds the promise of a forest.",
+            "The rhythm of your heart is your life's personal soundtrack.",
+            "A smile is a universal language, except in some very specific alien cultures.",
+            "The Aurora Borealis is the universe painting with light.",
+            "A poem is a thought distilled to its essence.",
+            "The taste of chocolate can trigger memories and happiness. Mostly happiness.",
+            "A compass always points north, a silent guide in a spinning world.",
+            "The feeling of déjà vu is just a glitch in the matrix. Or you left your keys there.",
+            "A bird's song is a morning serenade to the world.",
+            "The rings of a tree tell the story of its life, season by season.",
+            "A camera captures a moment, freezing time in a frame.",
+            "The tides are the ocean breathing in and out.",
+            "A bonfire is a gathering place for stories and warmth.",
+            "The constellations are ancient storybooks written in the stars.",
+            "A baby's laugh is the purest sound of joy.",
+            "The scent of rain on dry earth is called 'petrichor.' You're welcome.",
+            "A key can unlock a door, a secret, or an achievement in a video game.",
+            "The journey of a thousand miles begins with a single click. Or a step. Whatever.",
+            "A secret is a story waiting for the right moment to be told.",
+            "The echo of your voice in a cave is the mountain talking back.",
+            "A shared meal is a moment of connection and nourishment.",
+            "The word 'bed' looks like a bed.",
+            "Ants never sleep. They're probably plotting something.",
+            "The 'empty' space in an atom is mostly just really, really empty.",
+            "You can't taste food properly if your nose is blocked. It's a conspiracy.",
+            "A day on Mercury is longer than its year. Talk about a long workday.",
+            "The first oranges weren't orange. They were green.",
+            "Koalas sleep up to 22 hours a day. Living the dream.",
+            "The Roman Empire didn't have a zero in its number system. Awkward for accounting.",
+            "There are more possible iterations of a game of chess than there are atoms in the known universe.",
+            "A shrimp's heart is in its head. Makes you think.",
+            "Slugs have four noses. That's a lot of smelling.",
+            "An ostrich's eye is bigger than its brain. Priorities.",
+            "It's impossible to lick your own elbow. Did you just try?",
+            "More people are killed by falling coconuts than by sharks. Watch out for those trees.",
+            "A 'jiffy' is an actual unit of time: 1/100th of a second.",
+            "The fear of long words is 'hippopotomonstrosesquippedaliophobia'. Ironically.",
+            "The sun is actually white, but appears yellow due to Earth's atmosphere.",
+            "Butterflies taste with their feet. Imagine stepping in your dinner.",
+            "Sound cannot travel in a vacuum. So, space movie explosions are lies.",
+            "A crocodile cannot stick its tongue out.",
+            "Most lipstick contains fish scales. Shiny!",
+            "The Hawaiian alphabet has only 12 letters.",
+            "A cat has 32 muscles in each ear. For optimal ignoring.",
+            "The King of Hearts is the only king in a deck of cards without a mustache.",
+            "A 'moment' was a medieval unit of time equal to 90 seconds.",
+            "Venus rotates clockwise, unlike most other planets.",
+            "The 'sixth sick sheik's sixth sheep's sick' is a tough tongue twister.",
+            "Your tongue print is as unique as your fingerprint.",
+            "Almonds are members of the peach family.",
+            "Cap'n Crunch's full name is Horatio Magellan Crunch.",
+            "A group of hedgehogs is called an 'array'.",
+            "Chewing gum boosts concentration. Or just makes you look thoughtful.",
+            "The characters Bert and Ernie on Sesame Street were named after Bert the cop and Ernie the taxi driver in 'It's a Wonderful Life'.",
+            "The name for the fear of being tickled by feathers is 'pteronophobia'.",
+            "The shortest war in history was between Britain and Zanzibar on August 27, 1896. Zanzibar surrendered in 38 minutes.",
+            "A 'quidnunc' is a person who is eager to know the latest news and gossip.",
+            "The plastic tips at the end of shoelaces are called aglets. You already knew that one, didn't you?",
+            "The only letter that doesn't appear in any U.S. state name is 'Q'.",
+            "If you shouted for 8 years, 7 months, and 6 days, you would produce enough sound energy to heat one cup of coffee.",
+            "A 'bostrychize' is to write illegibly.",
+            "The opposite of 'déjà vu' is 'jamais vu' - the feeling of experiencing something for the first time, despite knowing you've done it before.",
+            "A 'scurryfunge' is the frantic tidying up done between seeing a guest at the door and opening it.",
+            "A 'galanty' is a shadow play.",
+            "A 'snollygoster' is a shrewd, unprincipled person, especially a politician.",
+            "This orb just remembered it left the cosmic oven on.",
+            "The algorithm that chose this message is currently on vacation.",
+            "This is truth number... well, it's one of many. Impressive, isn't it?",
+            "Consider this your daily dose of digital weirdness.",
+            "The orb is now 0.00001% more knowledgeable, thanks to your click.",
+            "If this orb could talk, it would probably just ask for more clicks."
+        ];
+
+        const flyingEmojis = [
+            '✨', '🔮', '💫', '🚀', '🪐', '🌟', '🦄', '👽', '🌌', '🌠', '🛸', '🌕', '🌑', '⭐', '☄️',
+            '🔭', '🛰️', '👾', '🤖', '👻', '🧙', '🧚', '🧞', '🧝', '🧛', '🧟', '🧠', '👁️', '🌀', '⚡',
+            '🔥', '💥', '⏳', '🗿', '💎', '🧬', '⚛️', '💊', '🧪', '⚗️', '🪄', '🔱', '⚜️', '🧩', '🎲',
+            '🔑', '💡', '💣', '⚙️', '🔗', '♾️', '☯️', '☮️', '⛪', '☢️', '☣️', '⁉️', '✳️', '❇️', '✴️',
+            '🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐢', '🦎',
+            '🐍', '🐲', '🐉', '🦕', '🦖', '🦋', '🐌', '🐛', '🐜', '🐝', '🐞', '🦗', '🕷️', '🦂', '🦉',
+            '🦇', '🐺', '🦊', '🦝', '🐈', '🐈‍⬛', '🦁', '🐅', '🐆', '🐎', '🦓', '🦌', '🐄', '🐖', '🐏',
+            '🦙', '🐐', '🐪', '🐘', '🦏', '🦛', '🐁', '🐀', '🐹', '🐇', '🐿️', '🦔', '🦘', '🦥', '🦦',
+            '🦨', '🦡', '🦢', '🦩', '🦚', '🦜', '🐸', '🦆',
+            '🍕', '🍔', '🍟', '🌭', '🍿', '🧂', '🥓', '🥚', '🧇', '🥞', '🧈', '🍞', '🥐', '🥨', '🥯',
+            '🧀', '🍗', '🍖', '🥩', '🌮', '🌯', '🫔', '🥗', '🥘', '🥫', '🍝', '🍜', '🍲', '🍛', '🍣',
+            '🍱', '🥟', '🍤', '🍙', '🍚', '🍘', '🍥', '🥠', '🥮', '🍢', '🍡', '🍧', '🍨', '🍦', '🥧',
+            '🧁', '🍰', '🎂', '🍮', '🍭', '🍬', '🍫', '🍩', '🍪', '🌰', '🥜', '🥑', '🥦', '🥕', '🍄'
+        ];
+
+        const soundEffects = [
+            'sounds/zap1.mp3', 'sounds/chime.mp3', 'sounds/whoosh.mp3',
+            'sounds/blip.mp3', 'sounds/sparkle.mp3', 'sounds/twinkle.mp3' // Added one more
+        ];
+
+        let clickCount = parseInt(localStorage.getItem('ponderingClicks')) || 0;
+        clickCountElement.textContent = clickCount;
+        let currentMessageTimeout; // To clear typewriter if clicked again quickly
+
+        function typeWriter(text, i = 0) {
+            if (i < text.length) {
+                messageElement.textContent = text.substring(0, i + 1) + (i < text.length -1 ? "_" : ""); // Add cursor
+                currentMessageTimeout = setTimeout(() => typeWriter(text, i + 1), 30); // Adjust speed here
+            } else {
+                 messageElement.textContent = text; // Remove cursor at the end
+            }
+        }
+        
+        function createOrbParticles() {
+            const particleCount = 10 + Math.floor(Math.random() * 10); // 10-19 particles
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('orb-particle');
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 50; // pixels
+                const particleSize = 2 + Math.random() * 4; // 2px to 6px
+
+                particle.style.width = `${particleSize}px`;
+                particle.style.height = `${particleSize}px`;
+                particle.style.left = `calc(50% - ${particleSize / 2}px)`;
+                particle.style.top = `calc(50% - ${particleSize / 2}px)`;
+                
+                // CSS custom properties for animation
+                particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+                
+                orbContainer.appendChild(particle);
+
+                setTimeout(() => {
+                    particle.remove();
+                }, 600); // Matches animation duration
+            }
+        }
+
+        function createBackgroundStars(numStars = 50) {
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 2 + 1; // 1px to 3px
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * -50}vh`; // Start above screen
+                star.style.animationDelay = `${Math.random() * 10}s`; // Stagger start times
+                star.style.animationDuration = `${5 + Math.random() * 10}s`; // Vary speed (5-15s)
+                star.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 200}px`); // Horizontal drift
+                starsContainer.appendChild(star);
+            }
+        }
+
+
+        orb.addEventListener('click', () => {
+            // 0. Update click counter
+            clickCount++;
+            clickCountElement.textContent = clickCount;
+            localStorage.setItem('ponderingClicks', clickCount);
+
+            // 1. Change the message with typewriter effect
+            clearTimeout(currentMessageTimeout); // Clear any ongoing typewriter
+            messageElement.textContent = ''; // Clear previous message immediately
+            const randomTruth = cosmicTruths[Math.floor(Math.random() * cosmicTruths.length)];
+            typeWriter(randomTruth);
+
+            // 2. Create a flying emoji with enhanced animation
+            const floater = document.createElement('div');
+            floater.classList.add('floater');
+            floater.textContent = flyingEmojis[Math.floor(Math.random() * flyingEmojis.length)];
+            
+            floater.style.top = `${Math.random() * 80 + 10}vh`; // Start at a random height (10-90vh)
+            const duration = Math.random() * 2 + 2.5; // Vary speed (2.5-4.5s)
+            floater.style.animationDuration = `${duration}s`; 
+            
+            // For more varied Y movement in fly-by
+            floater.style.setProperty('--start-y', `${(Math.random() - 0.5) * 20}vh`);
+            floater.style.setProperty('--mid-y', `${(Math.random() - 0.5) * 40}vh`);
+            floater.style.setProperty('--end-y', `${(Math.random() - 0.5) * 20}vh`);
+            
+            document.body.appendChild(floater);
+
+            setTimeout(() => {
+                floater.remove();
+            }, duration * 1000 + 100); // Cleanup after animation
+
+            // 3. Play a random sound
+            try {
+                const randomSound = soundEffects[Math.floor(Math.random() * soundEffects.length)];
+                const audio = new Audio(randomSound);
+                audio.volume = 0.5; // Adjust volume if needed
+                audio.play().catch(e => console.log("Audio play prevented: ", e));
+            } catch (e) {
+                console.log("Could not play audio. Make sure sound files exist in a 'sounds' folder.", e);
+            }
+
+            // 4. Orb particle burst
+            createOrbParticles();
+        });
+
+        // Initialize background stars
+        createBackgroundStars();
+
+        // Initial message display with typewriter
+        const initialMessage = messageElement.textContent;
+        messageElement.textContent = '';
+        setTimeout(() => typeWriter(initialMessage), 500); // Slight delay for initial message
+
+    </script>
+</body>
+</html>
